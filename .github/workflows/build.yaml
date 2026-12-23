@@ -32,7 +32,10 @@ jobs:
         7z e com.square_enix.android_googleplay.ffxivcomapp_n.apk assets/font/FFXIVAppIcons.ttf -o.
 
     - name: Extract font
-      run: cargo run --release FFXIVAppIcons.ttf job-icon.ttf
+      run: >
+        echo '```' >> "$GITHUB_STEP_SUMMARY" &&
+        cargo run --release FFXIVAppIcons.ttf job-icon.ttf >> "$GITHUB_STEP_SUMMARY" &&
+        echo '```' >> "$GITHUB_STEP_SUMMARY"
     - run: woff2_compress job-icon.ttf
 
     - uses: actions/upload-artifact@v7

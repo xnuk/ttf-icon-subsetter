@@ -329,11 +329,12 @@ mod writer {
 
 fn main() -> anyhow::Result<()> {
 	let mut args = env::args_os().skip(1);
-	let Some(path) = args.next() else {
-		return Err(anyhow::anyhow!("Usage: subset INPUT [OUTPUT]"));
-	};
+	let first = args.next();
+	let second = args.next();
 
-	let outpath = args.next();
+	let (Some(path), Some(outpath)) = (first, second) else {
+		return Err(anyhow::anyhow!("Usage: subset INPUT OUTPUT"));
+	};
 
 	let data = fs::read(&path)?;
 	let font = FontRef::new(&data)?;
@@ -363,11 +364,8 @@ fn main() -> anyhow::Result<()> {
 
 	println!("{ranges:?}");
 
-	if let Some(outpath) = outpath {
-		let out = writer::make_subfont(&font, &glyph_ids)?;
-		fs::write(outpath, out)?;
-		println!("file has been written");
-	}
+	let out = writer::make_subfont(&font, &glyph_ids)?;
+	fs::write(outpath, out)?;
 
 	Ok(())
 }
