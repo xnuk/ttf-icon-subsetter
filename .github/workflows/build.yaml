@@ -1,0 +1,42 @@
+# yaml-language-server: schema=https://json.schemastore.org/github-action
+
+name: Build
+on:
+  push:
+    branches:
+    - develop
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - run: cargo build --release --locked
+    - run: sudo apt install -y woff2
+
+    - name: Download apk
+      run: >
+        curl 'https://d.apkpure.com/b/XAPK/com.square_enix.android_googleplay.ffxivcomapp_n?version=latest'
+        -fsSL
+        -H 'user-agent: Mozilla/5.0 Gecko/20100101 Firefox/163.0'
+        -o out.xapk
+
+    - name: Extract apk
+      run: >
+        7z e out.xapk com.square_enix.android_googleplay.ffxivcomapp_n.apk -o. &&
+        7z e com.square_enix.android_googleplay.ffxivcomapp_n.apk assets/font/FFXIVAppIcons.ttf -o.
+
+    - name: Extract font
+      run: cargo run --release FFXIVAppIcons.ttf job-icon.ttf
+    - run: woff2_compress job-icon.ttf
+
+    - uses: actions/upload-artifact@v7
+      with:
+        path: job-icon.woff2
+        if-no-files-found: error
+        archive: false

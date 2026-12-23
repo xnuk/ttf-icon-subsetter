@@ -1,0 +1,19 @@
+[package]
+name = 'ttf-icon-subsetter'
+version = '0.1.0'
+edition = '2024'
+
+[dependencies]
+anyhow = '1.0.104'
+
+[dependencies.write-fonts]
+version = '0.56.0'
+features = ['read']
+
+[[bin]]
+name = 'subset'
+path = 'subset.rs'
+
+[profile.release]
+strip = true
+panic = 'abort'
